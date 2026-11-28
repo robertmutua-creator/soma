@@ -13,7 +13,6 @@ const maxInput=document.getElementById("max");
 const apiUrls={
     strands:'/api/strands',
     substrands:'/api/substrands',
-    students:'/api/students',
     scores:'/api/scores'
 }
 function toggleOptionals() {
@@ -71,10 +70,25 @@ async function loadStudents() {
     scoresBody.innerHTML='';
     
     const classId=classSelect.value;
-    if(!classId) return;
+    const assessmentId=assessmentSelect.value;
+    const subjectId=subjectSelect.value;
+    if(!classId || !assessmentId || !subjectId) return;
 
     const maxScore = maxInput && Number(maxInput.value) > 0 ? Number(maxInput.value) : 100;
-    const response=await fetch(`${apiUrls.students}?class_id=${classId}`);
+    const params=new URLSearchParams({
+        class_id:classId,
+        assessment_id:assessmentId,
+        subject_id:subjectId
+    });
+
+    if (strandSelect.value) {
+        params.set('strand_id',strandSelect.value);
+    }
+
+    if (substrandSelect.value) {
+        params.set('substrand_id',substrandSelect.value);
+    }
+    const response=await fetch(`${apiUrls.scores}?${params.toString()}`);
     const students=await response.json();
 
     students.forEach((student,index)=>{

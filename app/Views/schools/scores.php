@@ -37,7 +37,7 @@
             </div>
 
             <label for="class">Classes</label>
-            <select name="class_id" id="class" onchange="getStudents()">
+            <select name="class_id" id="class" onchange="loadStudents()">
                 <option value="">-- Select Class --</option>
                 <?php foreach ($classes ?? [] as $cls): ?>
                     <option value="<?= htmlspecialchars((string) $cls['id'], ENT_QUOTES, 'UTF-8') ?>">
