@@ -4,7 +4,7 @@
             <input id="token" type="hidden" name="_token" value="<?= htmlspecialchars($token ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
             <label for="assessment">Assessments</label>
-            <select name="assessment_id" id="assessment" onchange="toggleOptionals()">
+            <select name="assessment_id" id="assessment">
                 <option value="">-- Select Assessment --</option>
                 <?php foreach ($assessments ?? [] as $record): ?>
                     <option value="<?= htmlspecialchars((string) $record['id'], ENT_QUOTES, 'UTF-8') ?>" data-type="<?= htmlspecialchars((string) ($record['type'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
@@ -12,9 +12,10 @@
                     </option>
                 <?php endforeach; ?>
             </select>
-
+            <label for="max">Maximum Score</label>
+            <input type="number" name="max" id="max">
             <label for="subject">Subjects</label>
-            <select name="subject_id" id="subject" onchange="updateStrands()">
+            <select name="subject_id" id="subject">
                 <option value="">-- Select Subject --</option>
                 <?php foreach ($subjects ?? [] as $sub): ?>
                     <option value="<?= htmlspecialchars((string) $sub['id'], ENT_QUOTES, 'UTF-8') ?>">
