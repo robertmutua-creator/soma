@@ -18,4 +18,5 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $router = new Router();
 require_once dirname(__DIR__) . '/routes/web.php';
+require_once dirname(__DIR__) . '/routes/api.php';
 $router->dispatch();

@@ -159,4 +159,15 @@ class SubstrandsController extends Controller
         }
         $this->redirect($this->path);
     }
+
+    public function apiSubstrands(): never
+    {
+        $strand_id = filter_input(INPUT_GET, 'strand_id', FILTER_VALIDATE_INT);
+        if (!$strand_id || $strand_id <= 0) {
+            $this->jresponse(['error' => 'Valid subject id is required'], 422);
+        }
+
+        $items = $this->substrands->all(['strand_id' => $strand_id]);
+        $this->jresponse($items);
+    }
 }

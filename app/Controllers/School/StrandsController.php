@@ -131,4 +131,15 @@ class StrandsController extends Controller
         }
         $this->redirect($this->path);
     }
+
+    public function apiStrands(): never
+    {
+        $subject_id = filter_input(INPUT_GET, 'subject_id', FILTER_VALIDATE_INT);
+        if (!$subject_id || $subject_id <= 0) {
+            $this->jresponse(['error' => 'Valid subject id is required'], 422);
+        }
+
+        $items = $this->strands->all(['subject_id' => $subject_id]);
+        $this->jresponse($items);
+    }
 }
