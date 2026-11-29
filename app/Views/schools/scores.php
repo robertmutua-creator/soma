@@ -2,7 +2,15 @@
     <div class="form">
         <form id="scores">
             <input id="token" type="hidden" name="_token" value="<?= htmlspecialchars($token ?? '', ENT_QUOTES, 'UTF-8') ?>">
-
+            <label for="years">Academic Years</label>
+            <select name="year_id" id="years">
+                <option value="">-- Select Academic Year --</option>
+                <?php foreach ($years ?? [] as $year): ?>
+                    <option value="<?= htmlspecialchars($year['id']) ?>">
+                        <?= htmlspecialchars($year['year']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
             <label for="assessment">Assessments</label>
             <select name="assessment_id" id="assessment">
                 <option value="">-- Select Assessment --</option>

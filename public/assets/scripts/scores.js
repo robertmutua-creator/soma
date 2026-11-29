@@ -6,6 +6,7 @@ const optionalsDiv = document.getElementById('optionals');
 const strandSelect = document.getElementById('strand');
 const substrandSelect = document.getElementById('substrand');
 const classSelect = document.getElementById('class');
+const yearSelect=document.getElementById('years');
 const scoresBody = document.getElementById('scoresBody');
 const tokenInput = document.getElementById('token');
 const maxInput=document.getElementById("max");
@@ -72,13 +73,15 @@ async function loadStudents() {
     const classId=classSelect.value;
     const assessmentId=assessmentSelect.value;
     const subjectId=subjectSelect.value;
-    if(!classId || !assessmentId || !subjectId) return;
+    const yearId=yearSelect.value;
+    if(!classId || !assessmentId || !subjectId || !yearId) return;
 
     const maxScore = maxInput && Number(maxInput.value) > 0 ? Number(maxInput.value) : 100;
     const params=new URLSearchParams({
         class_id:classId,
         assessment_id:assessmentId,
-        subject_id:subjectId
+        subject_id:subjectId,
+        year_id:yearId
     });
 
     if (strandSelect.value) {
@@ -98,7 +101,7 @@ async function loadStudents() {
         <td>${student.adm}</td>
         <td>${student.name}</td>
         <td>
-            <input type="number" class="score" data-id="${student.id}" min="0" max="${maxScore}">
+            <input type="number" class="score" data-id="${student.studentid}" min="0" max="${maxScore}">
         </td>
         `;
         scoresBody.appendChild(row);
@@ -145,9 +148,9 @@ async function uploadScores(event) {
 
 // Event Listeners
 
-assessmentSelect.addEventListener('change',toggleOptionals);
-subjectSelect.addEventListener('change',loadStrands);
-strandSelect.addEventListener('change',loadSubstrands);
-classSelect.addEventListener('change',loadStudents);
-form.addEventListener('submit',uploadScores);
+// assessmentSelect.addEventListener('change',toggleOptionals);
+// subjectSelect.addEventListener('change',loadStrands);
+// strandSelect.addEventListener('change',loadSubstrands);
+// classSelect.addEventListener('change',loadStudents);
+// form.addEventListener('submit',uploadScores);
 toggleOptionals();
