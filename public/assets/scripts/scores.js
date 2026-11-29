@@ -117,7 +117,7 @@ async function loadStudents() {
             <td>${student.adm}</td>
             <td>${student.name}</td>
             <td>
-                <input type="number" class="score" data-id="${student.studentid}" min="0" max="${maxScore}" step="any" value="${student.marks ?? ''}">
+                <input type="number" data-score-id="${student.score_id}" class="score" data-id="${student.studentid}" min="0" max="${maxScore}" step="any" value="${student.marks ?? ''}">
             </td>
             <td>
                 <input type="text" class="label" data-id="${student.studentid}" value="${student.performance_level ?? ''}" disabled>
@@ -136,6 +136,7 @@ async function uploadScores(event) {
     inputs.forEach((input) => {
         if (input.value !== '') {
             scores.push({
+                score_id: input.dataset.scoreId?Number(input.dataset.scoreId):null,
                 student_id: input.dataset.id,
                 score: Number(input.value),
             });

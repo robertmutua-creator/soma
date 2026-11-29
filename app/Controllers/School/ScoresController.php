@@ -122,13 +122,22 @@ class ScoresController extends Controller
                 continue;
             }
 
-            $studentId = filter_var($row['student_id'] ?? null, FILTER_VALIDATE_INT);
-            $scoreVal  = $row['score'] ?? null;
+            $studentId  = filter_var($row['student_id'] ?? null, FILTER_VALIDATE_INT);
+            $scoreVal   = $row['score'] ?? null;
+            $rawScoreId = $row['score_id'] ?? null;
+            $scoreId    = !empty($rawScoreId) ? filter_var($rawScoreId, FILTER_VALIDATE_INT) : null;
 
             if (!$studentId || !is_numeric($scoreVal)) {
                 $this->jresponse([
                     'status'  => 'error',
                     'message' => 'Invalid student ID or score value provided.',
+                ], 422);
+            }
+
+            if ($rawScoreId !== null && $rawScoreId !== '' && (!$scoreId || $scoreId <= 0)) {
+                $this->jresponse([
+                    'status'  => 'error',
+                    'message' => 'Invalid score ID provided.',
                 ], 422);
             }
 
@@ -150,6 +159,7 @@ class ScoresController extends Controller
             }
 
             $cleanScores[] = [
+                'score_id'          => $scoreId,
                 'class_id'          => $classId,
                 'student_id'        => $studentId,
                 'assessment_id'     => $assessmentId,
@@ -169,8 +179,15 @@ class ScoresController extends Controller
         }
 
         try {
-            foreach ($cleanScores as $studentScore) {
-                $this->scores->create($studentScore);
+            foreach ($cleanScores as $entry) {
+                $scoreId = $entry['score_id'];
+                unset($entry['score_id']);
+
+                if ($scoreId !== null && $scoreId > 0) {
+                    $this->scores->update($scoreId, $entry);
+                } else {
+                    $this->scores->create($entry);
+                }
             }
 
             $this->jresponse([
