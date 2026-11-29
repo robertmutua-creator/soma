@@ -66,6 +66,7 @@
                     <th>Adm</th>
                     <th>Name</th>
                     <th>Score</th>
+                    <th>Level</th>
                 </tr>
             </thead>
             <tbody id="scoresBody">

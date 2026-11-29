@@ -71,4 +71,118 @@ class ScoresController extends Controller
 
         $this->jresponse($rows);
     }
+
+    public function saveScores(): never
+    {
+        $input = $this->jrequest();
+        $token = (string) ($input['_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+
+        if (!$this->validateToken($token)) {
+            $this->jresponse(['status' => 'error', 'message' => 'Invalid CSRF token'], 419);
+        }
+
+        $yearId       = filter_var($input['year_id'] ?? null, FILTER_VALIDATE_INT);
+        $assessmentId = filter_var($input['assessment_id'] ?? null, FILTER_VALIDATE_INT);
+        $subjectId    = filter_var($input['subject_id'] ?? null, FILTER_VALIDATE_INT);
+        $classId      = filter_var($input['class_id'] ?? null, FILTER_VALIDATE_INT);
+        $maxScore     = isset($input['max']) && is_numeric($input['max']) && (float) $input['max'] > 0
+            ? (float) $input['max']
+            : 100.0;
+        $strandId     = !empty($input['strand_id']) ? filter_var($input['strand_id'], FILTER_VALIDATE_INT) : null;
+        $substrandId  = !empty($input['substrand_id']) ? filter_var($input['substrand_id'], FILTER_VALIDATE_INT) : null;
+
+        if (!$assessmentId || !$subjectId || !$classId || !$yearId) {
+            $this->jresponse([
+                'status'  => 'error',
+                'message' => 'Assessment, subject, class and year are required.',
+            ], 422);
+        }
+
+        $assessment = $this->assessments->find((int) $assessmentId);
+        $assessmentType = $assessment['type'] ?? '';
+        if ($assessmentType === 'formative' && (!$strandId || !$substrandId)) {
+            $this->jresponse([
+                'status'  => 'error',
+                'message' => 'Both strand and substrand are required.',
+            ], 422);
+        }
+
+        $rawScores = $input['scores'] ?? null;
+        if (!is_array($rawScores) || count($rawScores) === 0) {
+            $this->jresponse([
+                'status'  => 'error',
+                'message' => 'At least one student score is required.',
+            ], 422);
+        }
+
+        $cleanScores = [];
+
+        foreach ($rawScores as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $studentId = filter_var($row['student_id'] ?? null, FILTER_VALIDATE_INT);
+            $scoreVal  = $row['score'] ?? null;
+
+            if (!$studentId || !is_numeric($scoreVal)) {
+                $this->jresponse([
+                    'status'  => 'error',
+                    'message' => 'Invalid student ID or score value provided.',
+                ], 422);
+            }
+
+            $numericScore = (float) $scoreVal;
+            if ($numericScore < 0 || $numericScore > $maxScore) {
+                $this->jresponse([
+                    'status'  => 'error',
+                    'message' => "Score must be between 0 and {$maxScore}.",
+                ], 422);
+            }
+
+            $percentage = ($numericScore / $maxScore) * 100;
+            $level = $this->getLevel($percentage);
+            if ($level === null) {
+                $this->jresponse([
+                    'status'  => 'error',
+                    'message' => 'No matching performance level found for score.',
+                ], 422);
+            }
+
+            $cleanScores[] = [
+                'class_id'          => $classId,
+                'student_id'        => $studentId,
+                'assessment_id'     => $assessmentId,
+                'subject_id'        => $subjectId,
+                'strand_id'         => $strandId,
+                'substrand_id'      => $substrandId,
+                'marks'             => $numericScore,
+                'performance_level' => is_array($level) ? ($level['code'] ?? $level['id']) : $level,
+            ];
+        }
+
+        if (count($cleanScores) === 0) {
+            $this->jresponse([
+                'status'  => 'error',
+                'message' => 'No valid scores to save.',
+            ], 422);
+        }
+
+        try {
+            foreach ($cleanScores as $studentScore) {
+                $this->scores->create($studentScore);
+            }
+
+            $this->jresponse([
+                'status'  => 'success',
+                'message' => 'Saved.',
+            ], 200);
+        } catch (\Throwable $th) {
+            error_log('Saving scores failed: ' . $th->getMessage());
+            $this->jresponse([
+                'status'  => 'error',
+                'message' => 'Failed to save scores due to a server error.',
+            ], 500);
+        }
+    }
 }

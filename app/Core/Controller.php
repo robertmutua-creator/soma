@@ -3,6 +3,7 @@
 namespace App\Core;
 
 use App\Models\Classes;
+use App\Models\PerformanceLevels;
 use App\Models\School;
 use App\Models\Subjects;
 use App\Models\Terms;
@@ -273,5 +274,16 @@ class Controller
             'title', 'titlecase' => mb_convert_case($text, MB_CASE_TITLE, 'UTF-8'),
             default => $text,
         };
+    }
+
+    // Performance levels
+    protected function getLevel(float $mark): ?string
+    {
+        foreach ((new PerformanceLevels())->all() as $level) {
+            if ($mark >= (float) $level['min_mark'] && $mark <= (float) $level['max_mark']) {
+                return $level['code'];
+            }
+        }
+        return null;
     }
 }
