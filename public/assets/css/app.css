@@ -333,6 +333,18 @@ main:has(.login) .login {
 .data td button:hover {
     background: #ffcdd2;
 }
+
+.label{
+    width: auto;
+    min-width: 3.5rem;
+    max-width: 6rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.875rem;
+    text-align: center;
+    box-sizing: border-box;
+    field-sizing: content;
+    border: none;
+}
 /* Mobile */
 @media (max-width: 768px) {
     main {
