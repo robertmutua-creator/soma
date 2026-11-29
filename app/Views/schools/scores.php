@@ -66,6 +66,7 @@
                     <th>Adm</th>
                     <th>Name</th>
                     <th>Score</th>
+                    <th>%</th>
                     <th>Level</th>
                 </tr>
             </thead>

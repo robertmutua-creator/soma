@@ -55,7 +55,8 @@ class Scores extends Model
                        u.adm,
                        s.id AS score_id,
                        s.marks,
-                       s.performance_level
+                       s.performance_level,
+                       s.percentage
                 FROM enrollments e
                 INNER JOIN users u ON u.id = e.student_id
                 LEFT JOIN scores s

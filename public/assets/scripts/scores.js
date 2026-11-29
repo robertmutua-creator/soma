@@ -119,8 +119,13 @@ async function loadStudents() {
             <td>
                 <input type="number" data-score-id="${student.score_id}" class="score" data-id="${student.studentid}" min="0" max="${maxScore}" step="any" value="${student.marks ?? ''}">
             </td>
+
             <td>
-                <input type="text" class="label" data-id="${student.studentid}" value="${student.performance_level ?? ''}" disabled>
+                <input type="text" class="label" data-id="${student.studentid}" value="${student.percentage ?? ''}" disabled>
+            </td>
+
+            <td>
+                <input type="text" class="label" data-id="${student.studentid}" value="${student.performance_level ?? ''}%" disabled>
             </td>
         `;
         scoresBody.appendChild(row);

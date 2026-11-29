@@ -157,7 +157,6 @@ class ScoresController extends Controller
                     'message' => 'No matching performance level found for score.',
                 ], 422);
             }
-
             $cleanScores[] = [
                 'score_id'          => $scoreId,
                 'class_id'          => $classId,
@@ -167,6 +166,7 @@ class ScoresController extends Controller
                 'strand_id'         => $strandId,
                 'substrand_id'      => $substrandId,
                 'marks'             => $numericScore,
+                'percentage'        => $percentage,
                 'performance_level' => is_array($level) ? ($level['code'] ?? $level['id']) : $level,
             ];
         }
