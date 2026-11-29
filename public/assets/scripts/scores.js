@@ -166,6 +166,10 @@ async function uploadScores(event) {
 
     const result = await response.json();
     alert(result.message || 'Done');
+
+    if (response.ok && result.status==='success') {
+        await loadStudents();
+    }
 }
 
 form.addEventListener('submit', uploadScores);
