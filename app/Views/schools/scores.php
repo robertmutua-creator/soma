@@ -16,7 +16,7 @@
                 <option value="">-- Select Assessment --</option>
                 <?php foreach ($assessments ?? [] as $record): ?>
                     <option value="<?= htmlspecialchars((string) $record['id'], ENT_QUOTES, 'UTF-8') ?>" data-type="<?= htmlspecialchars((string) ($record['type'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars((string) $record['start_date'], ENT_QUOTES, 'UTF-8') . ' Assessment' ?>
+                        <?= htmlspecialchars((string) $record['start_date'], ENT_QUOTES, 'UTF-8') . '-' . htmlspecialchars($record['name'], ENT_QUOTES, 'UTF-8') ?>
                     </option>
                 <?php endforeach; ?>
             </select>

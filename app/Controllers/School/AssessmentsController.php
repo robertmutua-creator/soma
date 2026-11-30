@@ -53,6 +53,7 @@ class AssessmentsController extends Controller
         $startDate = trim((string) ($_POST['start_date'] ?? ''));
         $endDate = trim((string) ($_POST['end_date'] ?? ''));
         $status = trim((string) ($_POST['status'] ?? 'active'));
+        $name = trim((string) ($_POST['name'] ?? ''));
 
         $allowedTypes = ['formative', 'summative'];
         $allowedStatuses = ['active', 'completed'];
@@ -61,6 +62,11 @@ class AssessmentsController extends Controller
             $this->flash('error', 'Invalid assessment type or status.');
             $this->redirect($this->path);
             return;
+        }
+
+        if ($name === '') {
+            $this->flash('error', 'Assessment Name is required.');
+            $this->redirect($this->path);
         }
 
         if ($startDate === '' || $endDate === '') {
@@ -79,6 +85,7 @@ class AssessmentsController extends Controller
             'type'       => $type,
             'start_date' => $startDate,
             'end_date'   => $endDate,
+            'name'      => $this->format($name, 'title'),
             'status'     => $status,
         ];
 

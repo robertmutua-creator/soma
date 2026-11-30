@@ -11,6 +11,8 @@
                 <option value="summative" <?= $currentType === 'summative' ? 'selected' : '' ?>>Summative</option>
             </select>
 
+            <input type="text" name="name" id="name" placeholder="Assessment Name" value="<?= htmlspecialchars((string)($assessment['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+
             <label for="start_date">Start Date</label>
             <input type="date" name="start_date" id="start_date" value="<?= htmlspecialchars((string) ($assessment['start_date'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required>
 
@@ -36,6 +38,7 @@
                 <tr>
                     <th>#</th>
                     <th>Type</th>
+                    <th>Name</th>
                     <th>Start Date</th>
                     <th>End Date</th>
                     <th>Status</th>
@@ -48,6 +51,7 @@
                         <tr>
                             <td><?= $index + 1 ?></td>
                             <td><?= htmlspecialchars(ucfirst((string) ($row['type'] ?? '')), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) ($row['name']), ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) ($row['start_date'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) ($row['end_date'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars(ucfirst((string) ($row['status'] ?? '')), ENT_QUOTES, 'UTF-8') ?></td>
