@@ -233,7 +233,7 @@ class Controller
                 $links[] = ['link' => '/school/assessments', 'label' => 'Manage Assessments'];
                 $links[] = ['link' => '/school/performance-levels', 'label' => 'Performance Levels'];
                 $links[] = ['link' => '/school/scores', 'label' => 'Scores Management'];
-
+                $links[] = ['link' => '/school/reports', 'label' => 'Summative Reports'];
                 // Student records & movement
                 $links[] = ['link' => '/school/students', 'label' => 'Manage Students'];
                 $links[] = ['link' => '/school/enrollments', 'label' => 'Students Enrollments'];

@@ -9,7 +9,7 @@ const matrixBody = document.getElementById('matrixBody');
 const tokenInput = document.getElementById('token');
 
 const apiUrls = {
-    summativeMatrix: '/school/reports/summative',
+    summativeMatrix: '/api/school/reports/summative',
 };
 
 
@@ -40,7 +40,7 @@ async function loadMatrix() {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-        matrixBody.innerHTML = `<tr><td colspan="4">${result.message || result.error || 'Failed to load report.'}</td></tr>`;
+        matrixBody.innerHTML = `<tr><td colspan="100%">${result.message || result.error || 'Failed to load report.'}</td></tr>`;
         return;
     }
 

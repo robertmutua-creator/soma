@@ -39,7 +39,7 @@
         </form>
     </div>
 
-    <div id="reportMessage" role="status" aria-live="polite"></div>
+    <!-- <div id="reportMessage" role="status" aria-live="polite"></div> -->
 
     <div class="table">
         <table id="summativeMatrixTable">

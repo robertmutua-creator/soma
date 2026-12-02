@@ -8,6 +8,7 @@ use App\Controllers\School\AssessmentsController;
 use App\Controllers\School\ClassesController;
 use App\Controllers\School\EnrollmentsController;
 use App\Controllers\School\PerformanceLevelsController;
+use App\Controllers\School\ReportsController;
 use App\Controllers\School\ScoresController;
 use App\Controllers\School\StrandsController;
 use App\Controllers\School\StudentsController;
@@ -110,3 +111,4 @@ $router->post('/school/performance-levels/delete', [PerformanceLevelsController:
 
 // Scores
 $router->get('/school/scores', [ScoresController::class, 'index']);
+$router->get('/school/reports', [ReportsController::class, 'index']);
