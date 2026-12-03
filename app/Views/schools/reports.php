@@ -36,12 +36,17 @@
             </select>
 
             <button type="button" id="generateReport">Generate Report</button>
+            <button type="button" id="printReport">Print Report</button>
         </form>
     </div>
 
     <!-- <div id="reportMessage" role="status" aria-live="polite"></div> -->
 
-    <div class="table">
+    <div class="table"
+        id="reportMeta"
+        data-school-name="<?= htmlspecialchars((string) ($school['name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-school-address="<?= htmlspecialchars((string) ($school['address'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-school-logo="<?= htmlspecialchars((string) ($school['logo'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         <table id="summativeMatrixTable">
             <thead id="matrixHead">
                 <tr>

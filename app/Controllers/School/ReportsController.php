@@ -9,6 +9,7 @@ use App\Models\Assessments;
 use App\Models\Classes;
 use App\Models\PerformanceLevels;
 use App\Models\Reports;
+use App\Models\School;
 use App\Models\Years;
 use Throwable;
 
@@ -48,6 +49,7 @@ class ReportsController extends Controller
             'assessments' => $this->assessments->all(),
             'content'     => 'schools/reports',
             'script'      => 'reports',
+            'school'      => (new School())->find($this->schoolid())
         ]);
     }
 

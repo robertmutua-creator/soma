@@ -345,6 +345,45 @@ main:has(.login) .login {
     field-sizing: content;
     border: none;
 }
+
+.school-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #000;
+}
+
+.school-spacer,
+.school-logo-wrap {
+    flex: 0 0 80px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.school-details {
+    flex: 1;
+    text-align: center;
+}
+
+.school-logo {
+    max-height: 60px;
+    width: auto;
+    object-fit: contain;
+}
+
+.school-name {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.school-address {
+    margin: 0;
+    font-size: 12px;
+}
 /* Mobile */
 @media (max-width: 768px) {
     main {

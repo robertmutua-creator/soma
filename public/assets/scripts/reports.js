@@ -3,7 +3,10 @@ const yearSelect = document.getElementById('years');
 const assessmentSelect = document.getElementById('assessment');
 const classSelect = document.getElementById('class');
 const generateBtn = document.getElementById('generateReport');
+const printBtn = document.getElementById('printReport');
 const messageBox = document.getElementById('reportMessage');
+const reportMeta = document.getElementById('reportMeta');
+const matrixTable = document.getElementById('summativeMatrixTable');
 const matrixHead = document.getElementById('matrixHead');
 const matrixBody = document.getElementById('matrixBody');
 const tokenInput = document.getElementById('token');
@@ -11,6 +14,121 @@ const tokenInput = document.getElementById('token');
 const apiUrls = {
     summativeMatrix: '/api/school/reports/summative',
 };
+
+function printReport() {
+    if (!matrixTable) return;
+
+    const schoolName = reportMeta?.dataset.schoolName || '';
+    const schoolAddress = reportMeta?.dataset.schoolAddress || '';
+    const rawLogo = reportMeta?.dataset.schoolLogo || '';
+    const logoUrl = rawLogo ? `${window.location.origin}/uploads/${rawLogo.replace(/^\/+/, '')}` : '';
+    const selectedExam = assessmentSelect?.options[assessmentSelect.selectedIndex];
+    const examTitle = (selectedExam && selectedExam.value ? selectedExam.text.trim() : '') || 'Summative Report';
+
+    const printWin = window.open('', '_blank', 'width=1024,height=768');
+    if (!printWin) return;
+
+    printWin.document.open();
+    printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <title>${examTitle}</title>
+            <style>
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+                body {
+                    font-family: Arial, sans-serif;
+                    color: #000;
+                    margin: 0;
+                    padding: 0;
+                }
+                .school-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 14px;
+                    padding-bottom: 10px;
+                    margin-bottom: 14px;
+                    border-bottom: 2px solid #000;
+                }
+                .school-spacer,
+                .school-logo-wrap {
+                    flex: 0 0 80px;
+                    display: flex;
+                    justify-content: flex-end;
+                    align-items: center;
+                }
+                .school-details {
+                    flex: 1;
+                    text-align: center;
+                }
+                .school-logo {
+                    max-height: 60px;
+                    width: auto;
+                    object-fit: contain;
+                }
+                .school-name {
+                    margin: 0 0 4px;
+                    font-size: 18px;
+                }
+                .school-address {
+                    margin: 0;
+                    font-size: 12px;
+                }
+                .exam-title {
+                    text-align: center;
+                    text-decoration: underline;
+                    margin: 12px 0 16px;
+                    font-size: 16px;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 11px;
+                }
+                th, td {
+                    border: 1px solid #000;
+                    padding: 4px 6px;
+                    text-align: left;
+                }
+                thead {
+                    display: table-header-group;
+                }
+                tr {
+                    break-inside: avoid;
+                }
+            </style>
+        </head>
+        <body>
+            <header class="school-header">
+                <div class="school-spacer" aria-hidden="true"></div>
+                <div class="school-details">
+                    <h2 class="school-name">${schoolName}</h2>
+                    ${schoolAddress ? `<p class="school-address">${schoolAddress}</p>` : ''}
+                </div>
+                <div class="school-logo-wrap">
+                    ${logoUrl ? `<img class="school-logo" src="${logoUrl}" alt="${schoolName}">` : ''}
+                </div>
+            </header>
+            <h3 class="exam-title">${examTitle}</h3>
+            ${matrixTable.outerHTML}
+            <script>
+                window.onload = function () {
+                    setTimeout(function () {
+                        window.print();
+                        window.close();
+                    }, 150);
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+    printWin.document.close();
+}
 
 async function loadMatrix() {
     const yearId = yearSelect.value;
@@ -105,3 +223,6 @@ async function loadMatrix() {
 }
 
 generateBtn.addEventListener('click', loadMatrix);
+if (printBtn) {
+    printBtn.addEventListener('click', printReport);
+}
