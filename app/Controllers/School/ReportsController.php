@@ -53,6 +53,99 @@ class ReportsController extends Controller
         ]);
     }
 
+    // public function summativeMatrix(): void
+    // {
+    //     $classId      = (int) (filter_input(INPUT_GET, 'class_id', FILTER_VALIDATE_INT) ?: 0);
+    //     $assessmentId = (int) (filter_input(INPUT_GET, 'assessment_id', FILTER_VALIDATE_INT) ?: 0);
+    //     $yearId       = (int) (filter_input(INPUT_GET, 'year_id', FILTER_VALIDATE_INT) ?: 0);
+
+    //     if ($classId <= 0 || $assessmentId <= 0 || $yearId <= 0) {
+    //         $this->jresponse([
+    //             'status'  => 'error',
+    //             'message' => 'All fields are required.',
+    //         ], 422);
+    //     }
+
+    //     try {
+    //         $rows   = $this->reports->getSummativeMatrix($classId, $assessmentId, $yearId);
+    //         $levels = (new PerformanceLevels($this->schoolId))->all();
+    //         $matrix = $this->buildSummativeMatrix($rows, $levels);
+
+    //         $this->jresponse([
+    //             'success'  => true,
+    //             'subjects' => $matrix['subjects'],
+    //             'students' => $matrix['students'],
+    //             'levels'   => (new PerformanceLevels())->all(),
+    //         ]);
+    //     } catch (Throwable $th) {
+    //         error_log('ReportsController::summativeMatrix error: ' . $th->getMessage());
+    //         $this->jresponse([
+    //             'status'  => 'error',
+    //             'message' => 'Failed to load summative report.',
+    //         ], 500);
+    //     }
+    // }
+
+
+    // private function buildSummativeMatrix(array $rows, array $levels = []): array
+    // {
+    //     $subjects = [];
+    //     $students = [];
+
+    //     foreach ($rows as $row) {
+    //         $studentId = (int) $row['student_id'];
+
+    //         if (!isset($students[$studentId])) {
+    //             $students[$studentId] = [
+    //                 'student_id' => $studentId,
+    //                 'adm'        => $row['adm'],
+    //                 'name'       => (string) $row['student_name'],
+    //                 'scores'     => [],
+    //                 '_total'     => 0.0,
+    //                 '_count'     => 0,
+    //                 'average'    => null,
+    //                 'av_level'   => null,
+    //             ];
+    //         }
+
+    //         if ($row['subject_id'] !== null && $row['marks'] !== null) {
+    //             $subjectId = (int) $row['subject_id'];
+    //             $marks     = (float) $row['marks'];
+
+    //             $subjects[$subjectId] = [
+    //                 'id'   => $subjectId,
+    //                 'code' => (string) $row['subject_code'],
+    //                 'name' => (string) $row['subject_name'],
+    //             ];
+
+    //             $students[$studentId]['scores'][$subjectId] = [
+    //                 'marks' => $marks,
+    //                 'level' => $row['performance_level'],
+    //             ];
+
+    //             $students[$studentId]['_total'] += $marks;
+    //             $students[$studentId]['_count']++;
+    //         }
+    //     }
+
+    //     usort($subjects, static fn(array $a, array $b): int => strcmp($a['code'], $b['code']));
+
+    //     foreach ($students as &$student) {
+    //         if ($student['_count'] > 0) {
+    //             $avg = round($student['_total'] / $student['_count'], 2);
+    //             $student['average']  = $avg;
+    //             $student['av_level'] = $this->getLevel($avg);
+    //         }
+    //         unset($student['_total'], $student['_count']);
+    //     }
+    //     unset($student);
+
+    //     return [
+    //         'students' => array_values($students),
+    //         'subjects' => array_values($subjects),
+    //     ];
+    // }
+
     public function summativeMatrix(): void
     {
         $classId      = (int) (filter_input(INPUT_GET, 'class_id', FILTER_VALIDATE_INT) ?: 0);
@@ -67,15 +160,64 @@ class ReportsController extends Controller
         }
 
         try {
-            $rows   = $this->reports->getSummativeMatrix($classId, $assessmentId, $yearId);
-            $levels = (new PerformanceLevels($this->schoolId))->all();
-            $matrix = $this->buildSummativeMatrix($rows, $levels);
+            $rows     = $this->reports->getSummativeMatrix($classId, $assessmentId, $yearId);
+            $levels   = (new PerformanceLevels($this->schoolId))->all();
+            $subjects = [];
+            $students = [];
+
+            foreach ($rows as $row) {
+                $studentId = (int) $row['student_id'];
+
+                if (!isset($students[$studentId])) {
+                    $students[$studentId] = [
+                        'student_id' => $studentId,
+                        'adm'        => $row['adm'],
+                        'name'       => (string) $row['student_name'],
+                        'scores'     => [],
+                        '_total'     => 0.0,
+                        '_count'     => 0,
+                        'average'    => null,
+                        'av_level'   => null,
+                    ];
+                }
+
+                if ($row['subject_id'] !== null && $row['marks'] !== null) {
+                    $subjectId = (int) $row['subject_id'];
+                    $marks     = (float) $row['marks'];
+
+                    $subjects[$subjectId] = [
+                        'id'   => $subjectId,
+                        'code' => (string) $row['subject_code'],
+                        'name' => (string) $row['subject_name'],
+                    ];
+
+                    $students[$studentId]['scores'][$subjectId] = [
+                        'marks' => $marks,
+                        'level' => $row['performance_level'],
+                    ];
+
+                    $students[$studentId]['_total'] += $marks;
+                    $students[$studentId]['_count']++;
+                }
+            }
+
+            usort($subjects, static fn(array $a, array $b): int => strcmp($a['code'], $b['code']));
+
+            foreach ($students as &$student) {
+                if ($student['_count'] > 0) {
+                    $avg = round($student['_total'] / $student['_count'], 2);
+                    $student['average']  = $avg;
+                    $student['av_level'] = $this->getLevel($avg);
+                }
+                unset($student['_total'], $student['_count']);
+            }
+            unset($student);
 
             $this->jresponse([
                 'success'  => true,
-                'subjects' => $matrix['subjects'],
-                'students' => $matrix['students'],
-                'levels'   => (new PerformanceLevels())->all(),
+                'subjects' => array_values($subjects),
+                'students' => array_values($students),
+                'levels'   => $levels,
             ]);
         } catch (Throwable $th) {
             error_log('ReportsController::summativeMatrix error: ' . $th->getMessage());
@@ -84,65 +226,5 @@ class ReportsController extends Controller
                 'message' => 'Failed to load summative report.',
             ], 500);
         }
-    }
-
-
-    private function buildSummativeMatrix(array $rows, array $levels = []): array
-    {
-        $subjects = [];
-        $students = [];
-
-        foreach ($rows as $row) {
-            $studentId = (int) $row['student_id'];
-
-            if (!isset($students[$studentId])) {
-                $students[$studentId] = [
-                    'student_id' => $studentId,
-                    'adm'        => $row['adm'],
-                    'name'       => (string) $row['student_name'],
-                    'scores'     => [],
-                    '_total'     => 0.0,
-                    '_count'     => 0,
-                    'average'    => null,
-                    'av_level'   => null,
-                ];
-            }
-
-            if ($row['subject_id'] !== null && $row['marks'] !== null) {
-                $subjectId = (int) $row['subject_id'];
-                $marks     = (float) $row['marks'];
-
-                $subjects[$subjectId] = [
-                    'id'   => $subjectId,
-                    'code' => (string) $row['subject_code'],
-                    'name' => (string) $row['subject_name'],
-                ];
-
-                $students[$studentId]['scores'][$subjectId] = [
-                    'marks' => $marks,
-                    'level' => $row['performance_level'],
-                ];
-
-                $students[$studentId]['_total'] += $marks;
-                $students[$studentId]['_count']++;
-            }
-        }
-
-        usort($subjects, static fn(array $a, array $b): int => strcmp($a['code'], $b['code']));
-
-        foreach ($students as &$student) {
-            if ($student['_count'] > 0) {
-                $avg = round($student['_total'] / $student['_count'], 2);
-                $student['average']  = $avg;
-                $student['av_level'] = $this->getLevel($avg);
-            }
-            unset($student['_total'], $student['_count']);
-        }
-        unset($student);
-
-        return [
-            'students' => array_values($students),
-            'subjects' => array_values($subjects),
-        ];
     }
 }
