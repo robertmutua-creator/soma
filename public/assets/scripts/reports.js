@@ -15,6 +15,19 @@ const apiUrls = {
     summativeMatrix: '/api/school/reports/summative',
 };
 
+function getReportHeadingLines() {
+    const selectedClass = classSelect?.options[classSelect.selectedIndex];
+    const selectedExam = assessmentSelect?.options[assessmentSelect.selectedIndex];
+
+    const className = selectedClass && selectedClass.value ? selectedClass.text.trim() : '';
+    const examName = selectedExam && selectedExam.value ? selectedExam.text.trim() : '';
+
+    return {
+        className,
+        examName: examName || 'Summative Report',
+    };
+}
+
 function printReport() {
     if (!matrixTable) return;
 
@@ -22,8 +35,11 @@ function printReport() {
     const schoolAddress = reportMeta?.dataset.schoolAddress || '';
     const rawLogo = reportMeta?.dataset.schoolLogo || '';
     const logoUrl = rawLogo ? `${window.location.origin}/uploads/${rawLogo.replace(/^\/+/, '')}` : '';
-    const selectedExam = assessmentSelect?.options[assessmentSelect.selectedIndex];
-    const examTitle = (selectedExam && selectedExam.value ? selectedExam.text.trim() : '') || 'Summative Report';
+    const { className, examName } = getReportHeadingLines();
+    const documentTitle = className ? `${className} - ${examName}` : examName;
+    const headingHtml = className
+        ? `${className}<br>${examName}`
+        : examName;
 
     const printWin = window.open('', '_blank', 'width=1024,height=768');
     if (!printWin) return;
@@ -34,7 +50,7 @@ function printReport() {
         <html lang="en">
         <head>
             <meta charset="UTF-8">
-            <title>${examTitle}</title>
+            <title>${documentTitle}</title>
             <style>
                 @page {
                     size: A4 landscape;
@@ -82,6 +98,7 @@ function printReport() {
                 .exam-title {
                     text-align: center;
                     text-decoration: underline;
+                    line-height: 1.4;
                     margin: 12px 0 16px;
                     font-size: 16px;
                 }
@@ -114,7 +131,7 @@ function printReport() {
                     ${logoUrl ? `<img class="school-logo" src="${logoUrl}" alt="${schoolName}">` : ''}
                 </div>
             </header>
-            <h3 class="exam-title">${examTitle}</h3>
+            <h3 class="exam-title">${headingHtml}</h3>
             ${matrixTable.outerHTML}
             <script>
                 window.onload = function () {
@@ -169,6 +186,17 @@ async function loadMatrix() {
 
         const subjects = result.subjects || [];
         const students = result.students || [];
+        const levels = Array.isArray(result.levels) ? result.levels : [];
+
+        const resolveLevel = (score) => {
+            if (score === null || score === undefined || Number.isNaN(score)) return '';
+            const match = levels.find((lvl) => {
+                const min = Number(lvl.min_score ?? lvl.min ?? 0);
+                const max = Number(lvl.max_score ?? lvl.max ?? 100);
+                return score >= min && score <= max;
+            });
+            return match ? (match.code ?? match.level ?? match.name ?? '') : '';
+        };
 
         matrixHead.innerHTML = `
             <tr>
@@ -216,6 +244,59 @@ async function loadMatrix() {
             `;
             matrixBody.appendChild(row);
         });
+
+        const subjectStats = subjects
+            .map((s) => {
+                let sum = 0;
+                let count = 0;
+
+                students.forEach((student) => {
+                    const rawMark = student.scores?.[s.id]?.marks;
+                    const mark = Number(rawMark);
+                    if (rawMark !== null && rawMark !== undefined && !Number.isNaN(mark)) {
+                        sum += mark;
+                        count += 1;
+                    }
+                });
+
+                if (count === 0) {
+                    return '<td>-</td>';
+                }
+
+                const avg = Math.round(sum / count);
+                return `<td>${avg}${resolveLevel(avg)}</td>`;
+            })
+            .join('');
+
+        let overallSum = 0;
+        let overallCount = 0;
+
+        students.forEach((student) => {
+            const avgVal = Number(student.average);
+            if (student.average !== null && student.average !== undefined && !Number.isNaN(avgVal)) {
+                overallSum += avgVal;
+                overallCount += 1;
+            }
+        });
+
+        const classAvgText =
+            overallCount > 0
+                ? (() => {
+                      const classAvg = Math.round(overallSum / overallCount);
+                      return `${classAvg}${resolveLevel(classAvg)}`;
+                  })()
+                : '-';
+
+        const summaryRow = document.createElement('tr');
+        summaryRow.className = 'summary-row';
+        summaryRow.innerHTML = `
+            <td></td>
+            <td></td>
+            <td><strong>Class Average</strong></td>
+            ${subjectStats}
+            <td><strong>${classAvgText}</strong></td>
+        `;
+        matrixBody.appendChild(summaryRow);
     } catch (error) {
         console.error('Error loading summative matrix:', error);
         matrixBody.innerHTML = `<tr><td colspan="${cols}">Error loading report.</td></tr>`;

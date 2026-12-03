@@ -75,6 +75,7 @@ class ReportsController extends Controller
                 'success'  => true,
                 'subjects' => $matrix['subjects'],
                 'students' => $matrix['students'],
+                'levels'   => (new PerformanceLevels())->all(),
             ]);
         } catch (Throwable $th) {
             error_log('ReportsController::summativeMatrix error: ' . $th->getMessage());
