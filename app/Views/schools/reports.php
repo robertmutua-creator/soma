@@ -19,7 +19,7 @@
                 <?php foreach ($assessments ?? [] as $record): ?>
                     <?php if (($record['type'] ?? '') === 'summative'): ?>
                         <option value="<?= htmlspecialchars((string) $record['id'], ENT_QUOTES, 'UTF-8') ?>" data-type="<?= htmlspecialchars((string) ($record['type'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars((string) $record['start_date'], ENT_QUOTES, 'UTF-8') ?>
+                            <?= htmlspecialchars((string) $record['name'] . '-' . $record['start_date'], ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endif; ?>
                 <?php endforeach; ?>
