@@ -90,7 +90,7 @@ class ScoresController extends Controller
             : 100.0;
         $strandId     = !empty($input['strand_id']) ? filter_var($input['strand_id'], FILTER_VALIDATE_INT) : null;
         $substrandId  = !empty($input['substrand_id']) ? filter_var($input['substrand_id'], FILTER_VALIDATE_INT) : null;
-
+        $slo = is_string($input['slo'] ?? null) && trim($input['slo']) !== '' ? mb_substr(trim($input['slo']), 0, 255, 'UTF-8') : null;
         if (!$assessmentId || !$subjectId || !$classId || !$yearId) {
             $this->jresponse([
                 'status'  => 'error',
@@ -100,7 +100,7 @@ class ScoresController extends Controller
 
         $assessment = $this->assessments->find((int) $assessmentId);
         $assessmentType = $assessment['type'] ?? '';
-        if ($assessmentType === 'formative' && (!$strandId || !$substrandId)) {
+        if ($assessmentType === 'formative' && (!$strandId || !$substrandId || !$slo)) {
             $this->jresponse([
                 'status'  => 'error',
                 'message' => 'Both strand and substrand are required.',
@@ -167,6 +167,7 @@ class ScoresController extends Controller
                 'substrand_id'      => $substrandId,
                 'marks'             => $numericScore,
                 'percentage'        => $percentage,
+                'slo'               => $slo,
                 'performance_level' => is_array($level) ? ($level['code'] ?? $level['id']) : $level,
             ];
         }

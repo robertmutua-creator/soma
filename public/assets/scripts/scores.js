@@ -9,6 +9,7 @@ const yearSelect = document.getElementById('years');
 const scoresBody = document.getElementById('scoresBody');
 const tokenInput = document.getElementById('token');
 const maxInput = document.getElementById('max');
+const sloInput=document.getElementById('slo');
 
 const apiUrls = {
     strands: '/api/strands',
@@ -156,6 +157,7 @@ async function uploadScores(event) {
         subject_id: subjectSelect.value,
         strand_id: strandSelect.value || null,
         substrand_id: substrandSelect.value || null,
+        slo:sloInput.value || null,
         class_id: classSelect.value,
         scores: scores,
     };

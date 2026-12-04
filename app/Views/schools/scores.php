@@ -42,6 +42,8 @@
                 <select name="substrand_id" id="substrand">
                     <option value="">-- Select Substrand --</option>
                 </select>
+                <label for="slo">Specific Learning Outcome (SLO)</label>
+                <input type="text" name="slo" id="slo" placeholder="E.g To create a spreadsheet file." maxlength="255">
             </div>
 
             <label for="class">Classes</label>
