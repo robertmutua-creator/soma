@@ -4,6 +4,7 @@ const assessmentSelect = document.getElementById('assessment');
 const classSelect = document.getElementById('class');
 const generateBtn = document.getElementById('generateReport');
 const printBtn = document.getElementById('printReport');
+const printIndividualBtn = document.getElementById('printIndividualReports');
 const messageBox = document.getElementById('reportMessage');
 const reportMeta = document.getElementById('reportMeta');
 const matrixTable = document.getElementById('summativeMatrixTable');
@@ -14,6 +15,9 @@ const tokenInput = document.getElementById('token');
 const apiUrls = {
     summativeMatrix: '/api/school/reports/summative',
 };
+
+let latestSubjects = [];
+let latestStudents = [];
 
 function getReportHeadingLines() {
     const selectedClass = classSelect?.options[classSelect.selectedIndex];
@@ -28,19 +32,108 @@ function getReportHeadingLines() {
     };
 }
 
-function printReport() {
-    if (!matrixTable) return;
+function buildSchoolHeaderHtml(schoolName, schoolAddress, logoUrl) {
+    return `
+        <header class="school-header">
+            <div class="school-spacer" aria-hidden="true"></div>
+            <div class="school-details">
+                <h2 class="school-name">${schoolName}</h2>
+                ${schoolAddress ? `<p class="school-address">${schoolAddress}</p>` : ''}
+            </div>
+            <div class="school-logo-wrap">
+                ${logoUrl ? `<img class="school-logo" src="${logoUrl}" alt="${schoolName}">` : ''}
+            </div>
+        </header>
+    `;
+}
 
-    const schoolName = reportMeta?.dataset.schoolName || '';
-    const schoolAddress = reportMeta?.dataset.schoolAddress || '';
-    const rawLogo = reportMeta?.dataset.schoolLogo || '';
-    const logoUrl = rawLogo ? `${window.location.origin}/uploads/${rawLogo.replace(/^\/+/, '')}` : '';
-    const { className, examName } = getReportHeadingLines();
-    const documentTitle = className ? `${className} - ${examName}` : examName;
-    const headingHtml = className
-        ? `${className}<br>${examName}`
-        : examName;
+function getBasePrintStyles() {
+    return `
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+        .school-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #000;
+        }
+        .school-spacer,
+        .school-logo-wrap {
+            flex: 0 0 80px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+        .school-details {
+            flex: 1;
+            text-align: center;
+        }
+        .school-logo {
+            max-height: 60px;
+            width: auto;
+            object-fit: contain;
+        }
+        .school-name {
+            margin: 0 0 4px;
+            font-size: 18px;
+        }
+        .school-address {
+            margin: 0;
+            font-size: 12px;
+        }
+        .exam-title {
+            text-align: center;
+            text-decoration: underline;
+            line-height: 1.4;
+            margin: 12px 0 16px;
+            font-size: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            text-align: left;
+        }
+        thead {
+            display: table-header-group;
+        }
+        tr {
+            break-inside: avoid;
+        }
+        .student-report {
+            page-break-after: always;
+            break-after: page;
+        }
+        .student-report:last-child {
+            page-break-after: auto;
+            break-after: auto;
+        }
+        .student-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+    `;
+}
 
+function openPrintWindow(title, bodyContent) {
     const printWin = window.open('', '_blank', 'width=1024,height=768');
     if (!printWin) return;
 
@@ -50,89 +143,11 @@ function printReport() {
         <html lang="en">
         <head>
             <meta charset="UTF-8">
-            <title>${documentTitle}</title>
-            <style>
-                @page {
-                    size: A4 landscape;
-                    margin: 12mm;
-                }
-                body {
-                    font-family: Arial, sans-serif;
-                    color: #000;
-                    margin: 0;
-                    padding: 0;
-                }
-                .school-header {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 14px;
-                    padding-bottom: 10px;
-                    margin-bottom: 14px;
-                    border-bottom: 2px solid #000;
-                }
-                .school-spacer,
-                .school-logo-wrap {
-                    flex: 0 0 80px;
-                    display: flex;
-                    justify-content: flex-end;
-                    align-items: center;
-                }
-                .school-details {
-                    flex: 1;
-                    text-align: center;
-                }
-                .school-logo {
-                    max-height: 60px;
-                    width: auto;
-                    object-fit: contain;
-                }
-                .school-name {
-                    margin: 0 0 4px;
-                    font-size: 18px;
-                }
-                .school-address {
-                    margin: 0;
-                    font-size: 12px;
-                }
-                .exam-title {
-                    text-align: center;
-                    text-decoration: underline;
-                    line-height: 1.4;
-                    margin: 12px 0 16px;
-                    font-size: 16px;
-                }
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    font-size: 11px;
-                }
-                th, td {
-                    border: 1px solid #000;
-                    padding: 4px 6px;
-                    text-align: left;
-                }
-                thead {
-                    display: table-header-group;
-                }
-                tr {
-                    break-inside: avoid;
-                }
-            </style>
+            <title>${title}</title>
+            <style>${getBasePrintStyles()}</style>
         </head>
         <body>
-            <header class="school-header">
-                <div class="school-spacer" aria-hidden="true"></div>
-                <div class="school-details">
-                    <h2 class="school-name">${schoolName}</h2>
-                    ${schoolAddress ? `<p class="school-address">${schoolAddress}</p>` : ''}
-                </div>
-                <div class="school-logo-wrap">
-                    ${logoUrl ? `<img class="school-logo" src="${logoUrl}" alt="${schoolName}">` : ''}
-                </div>
-            </header>
-            <h3 class="exam-title">${headingHtml}</h3>
-            ${matrixTable.outerHTML}
+            ${bodyContent}
             <script>
                 window.onload = function () {
                     setTimeout(function () {
@@ -147,11 +162,112 @@ function printReport() {
     printWin.document.close();
 }
 
+function printReport() {
+    if (!matrixTable) return;
+
+    const schoolName = reportMeta?.dataset.schoolName || '';
+    const schoolAddress = reportMeta?.dataset.schoolAddress || '';
+    const rawLogo = reportMeta?.dataset.schoolLogo || '';
+    const logoUrl = rawLogo ? `${window.location.origin}/uploads/${rawLogo.replace(/^\/+/, '')}` : '';
+    const { className, examName } = getReportHeadingLines();
+    const documentTitle = className ? `${className} - ${examName}` : examName;
+    const headingHtml = className ? `${className}<br>${examName}` : examName;
+
+    const clonedTable = matrixTable.cloneNode(true);
+    clonedTable.querySelectorAll('tr').forEach((tr) => {
+        if (tr.firstElementChild) {
+            tr.firstElementChild.remove();
+        }
+    });
+
+    openPrintWindow(
+        documentTitle,
+        `
+            ${buildSchoolHeaderHtml(schoolName, schoolAddress, logoUrl)}
+            <h3 class="exam-title">${headingHtml}</h3>
+            ${clonedTable.outerHTML}
+        `
+    );
+}
+
+function printIndividualReports() {
+    const checkedBoxes = Array.from(matrixBody?.querySelectorAll('.student-select:checked') || []);
+
+    if (checkedBoxes.length === 0) {
+        alert('Select at least one student checkbox first.');
+        return;
+    }
+
+    const schoolName = reportMeta?.dataset.schoolName || '';
+    const schoolAddress = reportMeta?.dataset.schoolAddress || '';
+    const rawLogo = reportMeta?.dataset.schoolLogo || '';
+    const logoUrl = rawLogo ? `${window.location.origin}/uploads/${rawLogo.replace(/^\/+/, '')}` : '';
+    const { className, examName } = getReportHeadingLines();
+    const headingHtml = className ? `${className}<br>${examName}` : examName;
+
+    const sheetsHtml = checkedBoxes
+        .map((checkbox) => {
+            const idx = Number(checkbox.dataset.index);
+            const student = latestStudents[idx];
+            if (!student) return '';
+
+            const scores = student.scores || {};
+            const rowsHtml = latestSubjects
+                .map((subj) => {
+                    const entry = scores[subj.id];
+                    const marks = entry?.marks ?? '-';
+                    const level = entry?.level ?? '-';
+                    return `
+                        <tr>
+                            <td>${subj.code}</td>
+                            <td>${subj.name}</td>
+                            <td>${marks}</td>
+                            <td>${level}</td>
+                        </tr>
+                    `;
+                })
+                .join('');
+
+            const avgText =
+                student.average !== null && student.average !== undefined
+                    ? `${student.average}${student.av_level ?? ''}`
+                    : '-';
+
+            return `
+                <section class="student-report">
+                    ${buildSchoolHeaderHtml(schoolName, schoolAddress, logoUrl)}
+                    <h3 class="exam-title">${headingHtml}</h3>
+                    <div class="student-meta">
+                        <span>Adm No: ${student.adm ?? '-'}</span>
+                        <span>Name: ${student.name}</span>
+                        <span>Overall Average: ${avgText}</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Subject</th>
+                                <th>Marks</th>
+                                <th>Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                    </table>
+                </section>
+            `;
+        })
+        .join('');
+
+    openPrintWindow(`${examName} - Individual Reports`, sheetsHtml);
+}
+
 async function loadMatrix() {
     const yearId = yearSelect.value;
     const assessmentId = assessmentSelect.value;
     const classId = classSelect.value;
-    const cols = matrixHead?.querySelector('tr')?.children.length || 4;
+    const cols = matrixHead?.querySelector('tr')?.children.length || 5;
 
     if (!yearId || !assessmentId || !classId) {
         matrixBody.innerHTML = `<tr><td colspan="${cols}">Select year, assessment, and class.</td></tr>`;
@@ -188,6 +304,9 @@ async function loadMatrix() {
         const students = result.students || [];
         const levels = Array.isArray(result.levels) ? result.levels : [];
 
+        latestSubjects = subjects;
+        latestStudents = students;
+
         const resolveLevel = (score) => {
             if (score === null || score === undefined || Number.isNaN(score)) return '';
             const match = levels.find((lvl) => {
@@ -200,6 +319,7 @@ async function loadMatrix() {
 
         matrixHead.innerHTML = `
             <tr>
+                <th><input type="checkbox" id="selectAllStudents" title="Select all"></th>
                 <th>#</th>
                 <th>Adm</th>
                 <th>Name</th>
@@ -208,8 +328,17 @@ async function loadMatrix() {
             </tr>
         `;
 
+        const selectAllEl = document.getElementById('selectAllStudents');
+        if (selectAllEl) {
+            selectAllEl.addEventListener('change', () => {
+                matrixBody.querySelectorAll('.student-select').forEach((cb) => {
+                    cb.checked = selectAllEl.checked;
+                });
+            });
+        }
+
         if (students.length === 0) {
-            matrixBody.innerHTML = `<tr><td colspan="${subjects.length + 4}">No scores found.</td></tr>`;
+            matrixBody.innerHTML = `<tr><td colspan="${subjects.length + 5}">No scores found.</td></tr>`;
             return;
         }
 
@@ -236,6 +365,7 @@ async function loadMatrix() {
 
             const row = document.createElement('tr');
             row.innerHTML = `
+                <td><input type="checkbox" class="student-select" data-index="${index}"></td>
                 <td>${index + 1}</td>
                 <td>${student.adm ?? '-'}</td>
                 <td>${student.name}</td>
@@ -292,6 +422,7 @@ async function loadMatrix() {
         summaryRow.innerHTML = `
             <td></td>
             <td></td>
+            <td></td>
             <td><strong>Class Average</strong></td>
             ${subjectStats}
             <td><strong>${classAvgText}</strong></td>
@@ -306,4 +437,7 @@ async function loadMatrix() {
 generateBtn.addEventListener('click', loadMatrix);
 if (printBtn) {
     printBtn.addEventListener('click', printReport);
+}
+if (printIndividualBtn) {
+    printIndividualBtn.addEventListener('click', printIndividualReports);
 }

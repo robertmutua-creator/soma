@@ -37,6 +37,7 @@
 
             <button type="button" id="generateReport">Generate Report</button>
             <button type="button" id="printReport">Print Report</button>
+            <button type="button" id="printIndividualReports">Print Individual Reports</button>
         </form>
     </div>
 
